@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">DBMCI Assignment</string>
+    
+    <!-- General & Errors -->
+    <string name="toast_back_press">Press back once again to close</string>
+    <string name="error_load_questions">Failed to load questions. Please check your connection.</string>
+    
+    <!-- Splash Screen -->
+    <string name="splash_title">RO - MCQ QUIZ</string>
+    <string name="splash_subtitle">Test your Android and UX knowledge</string>
+    
+    <!-- Quiz Screen -->
+    <string name="quiz_title">Quiz Challenge</string>
+    <string name="quiz_streak_label">Streak: </string>
+    <string name="quiz_streak_banner">%1$d Questions Streak Achieved !! 🔥</string>
+    <string name="quiz_question_progress">Question %1$d of %2$d</string>
+    <string name="quiz_completed_percentage">%1$d%% Completed</string>
+    <string name="quiz_skip_button">Skip Question</string>
+    <string name="quiz_tip_swipe">💡 Tip: You can also swipe left to skip</string>
+    
+    <!-- Streak Celebration -->
+    <string name="streak_celebration_title">3x Streak Achieved!</string>
+    <string name="streak_celebration_desc">Outstanding! You got 3 correct answers in a row! Keep it up! 🔥</string>
+    <string name="desc_star">Star</string>
+    <string name="desc_correct">Correct</string>
+    <string name="desc_incorrect">Incorrect</string>
+    
+    <!-- Results Screen -->
+    <string name="results_completed_title">Quiz Completed!</string>
+    <string name="results_summary_subtitle">Here is your performance summary:</string>
+    <string name="results_correct_label">CORRECT</string>
+    <string name="results_highest_streak_title">Highest Streak</string>
+    <string name="results_skipped_title">Skipped Questions</string>
+    
+    <!-- Grading -->
+    <string name="grade_congrats_title">Congratulations!</string>
+    <string name="grade_congrats_desc">You\'ve completed the quiz. Here\'s your performance summary: Excellent!</string>
+    <string name="grade_good_title">Good Job!</string>
+    <string name="grade_good_desc">You\'ve completed the quiz. Here\'s your performance summary: Solid work.</string>
+    <string name="grade_learn_title">Keep Learning!</string>
+    <string name="grade_learn_desc">Review your Android &amp; UX basics and try again to improve your score!</string>
+    
+    <string name="results_restart_button">Restart Quiz</string>
+</resources>
