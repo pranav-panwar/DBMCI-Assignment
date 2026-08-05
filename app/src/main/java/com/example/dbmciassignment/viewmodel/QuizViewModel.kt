@@ -4,8 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.dbmciassignment.R
+import com.example.dbmciassignment.data.QuizPreference
 import com.example.dbmciassignment.data.QuizRepository
+import com.example.dbmciassignment.data.QuizUiState
+import com.example.dbmciassignment.data.SubjectItemState
 import com.example.dbmciassignment.model.Question
+import com.example.dbmciassignment.model.Subjects
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,25 +21,12 @@ import kotlinx.coroutines.launch
 enum class Screen {
     SPLASH,
     QUIZ,
+    SUBJECTS,
     RESULTS
 }
 
-data class QuizUiState(
-    val screen: Screen = Screen.SPLASH,
-    val isLoading: Boolean = true,
-    val questions: List<Question> = emptyList(),
-    val currentIndex: Int = 0,
-    val selectedOptionIndex: Int = -1,
-    val isAnswered: Boolean = false,
-    val correctCount: Int = 0,
-    val skippedCount: Int = 0,
-    val streak: Int = 0,
-    val maxStreak: Int = 0,
-    val showStreakCelebration: Boolean = false,
-    val errorResId: Int? = null
-)
 
-class QuizViewModel(private val repository: QuizRepository) : ViewModel() {
+class QuizViewModel(private val repository: QuizRepository,private val prefs: QuizPreference) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuizUiState())
     val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
@@ -43,41 +34,55 @@ class QuizViewModel(private val repository: QuizRepository) : ViewModel() {
     private var autoAdvanceJob: Job? = null
 
     init {
-        loadQuestions()
+        loadSubjects()
     }
 
-    fun loadQuestions() {
+    fun loadSubjects() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorResId = null) }
-            
-            val startTime = System.currentTimeMillis()
-            val questions = try {
-                repository.getQuestions()
+
+            val subjects = try {
+                repository.getSubjects()
             } catch (e: Exception) {
                 e.printStackTrace()
                 emptyList()
             }
-            val elapsed = System.currentTimeMillis() - startTime
-            val remainingSplashTime = 1500L - elapsed
-            if (remainingSplashTime > 0) {
-                delay(remainingSplashTime)
+
+            // Map API subjects to local progress state
+            val subjectStates = subjects.map { subject ->
+                SubjectItemState(
+                    subject = subject,
+                    isCompleted = prefs.isCompleted(subject.id),
+                    score = prefs.getScore(subject.id),
+                    totalQuestions = prefs.getTotalQuestions(subject.id)
+                )
+            }
+
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    subjects = subjectStates,
+                    screen = Screen.SUBJECTS
+                )
+            }
+        }
+    }
+
+    fun loadQuestions(subject: Subjects) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorResId = null, currentSubject = subject) }
+
+            val questions = try {
+                repository.getQuestions(subject.questions_url.removePrefix("https://gist.githubusercontent.com/"))
+            } catch (e: Exception) {
+                e.printStackTrace()
+                emptyList()
             }
 
             if (questions.isNotEmpty()) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        questions = questions,
-                        screen = Screen.QUIZ
-                    )
-                }
+                _uiState.update { it.copy(isLoading = false, questions = questions, screen = Screen.QUIZ) }
             } else {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorResId = R.string.error_load_questions
-                    )
-                }
+                _uiState.update { it.copy(isLoading = false, errorResId = R.string.error_load_questions) }
             }
         }
     }
@@ -161,6 +166,33 @@ class QuizViewModel(private val repository: QuizRepository) : ViewModel() {
         }
     }
 
+    fun finishQuiz(){
+        autoAdvanceJob?.cancel()
+        autoAdvanceJob = null
+        _uiState.update {
+            it.copy(
+                screen = Screen.SUBJECTS,
+                currentIndex = 0,
+                selectedOptionIndex = -1,
+                isAnswered = false,
+                correctCount = 0,
+                skippedCount = 0,
+                streak = 0,
+                maxStreak = 0,
+                showStreakCelebration = false,
+                questions = emptyList()
+            )
+        }
+
+    }
+
+    fun goBack() {
+        val currentScreen = _uiState.value.screen
+        if (currentScreen == Screen.QUIZ || currentScreen == Screen.RESULTS) {
+            finishQuiz()
+        }
+    }
+
     fun restartQuiz() {
         autoAdvanceJob?.cancel()
         autoAdvanceJob = null
@@ -187,11 +219,11 @@ class QuizViewModel(private val repository: QuizRepository) : ViewModel() {
     }
 }
 
-class QuizViewModelFactory(private val repository: QuizRepository) : ViewModelProvider.Factory {
+class QuizViewModelFactory(private val repository: QuizRepository,private val quizPreference: QuizPreference) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(QuizViewModel::class.java)) {
-            return QuizViewModel(repository) as T
+            return QuizViewModel(repository,quizPreference) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

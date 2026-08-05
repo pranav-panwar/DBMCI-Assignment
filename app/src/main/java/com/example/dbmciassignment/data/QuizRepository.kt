@@ -2,6 +2,7 @@ package com.example.dbmciassignment.data
 
 import android.content.Context
 import com.example.dbmciassignment.model.Question
+import com.example.dbmciassignment.model.Subjects
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -9,10 +10,15 @@ import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Url
 
 interface QuizApiService {
-    @GET("dr-samrat/53846277a8fcb034e482906ccc0d12b2/raw")
-    suspend fun getQuestions(): List<Question>
+    @GET
+    suspend fun getQuestions(@Url url: String): List<Question>
+
+    @GET("dr-samrat/ee986f16da9d8303c1acfd364ece22c5/raw")
+    suspend fun  getSubjects():List<Subjects>
+
 }
 
 class QuizRepository(private val context: Context) {
@@ -25,14 +31,22 @@ class QuizRepository(private val context: Context) {
             .create(QuizApiService::class.java)
     }
 
-    suspend fun getQuestions(): List<Question> = withContext(Dispatchers.IO) {
+    suspend fun getQuestions(questionUrl:String): List<Question> = withContext(Dispatchers.IO) {
         try {
-            val response = apiService.getQuestions()
+            val response = apiService.getQuestions(questionUrl)
             validateQuestions(response)
         } catch (e: Exception) {
             e.printStackTrace()
             // Fallback to local asset
             loadFromAssets()
+        }
+    }
+    suspend fun getSubjects(): List<Subjects> = withContext(Dispatchers.IO) {
+        try {
+            apiService.getSubjects()
+        } catch (e: Exception) {
+            e.printStackTrace()
+           emptyList()
         }
     }
 

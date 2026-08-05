@@ -10,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.example.dbmciassignment.model.Subjects
 import com.example.dbmciassignment.ui.components.QuestionComponent
 import com.example.dbmciassignment.ui.components.ResultsComponent
 import com.example.dbmciassignment.ui.components.SplashComponent
+import com.example.dbmciassignment.ui.components.SubjectsComponent
 import com.example.dbmciassignment.viewmodel.QuizViewModel
 import com.example.dbmciassignment.viewmodel.Screen
 
@@ -36,7 +38,14 @@ fun QuizApp(
                 SplashComponent(
                     isLoading = state.isLoading,
                     errorResId = state.errorResId,
-                    onRetry = { viewModel.loadQuestions() }
+                    onRetry = { viewModel.loadSubjects() }
+                )
+            }
+            Screen.SUBJECTS->{
+                SubjectsComponent(state=state
+                , onSubjectTap = {
+                        viewModel.loadQuestions(it)
+                    }
                 )
             }
             Screen.QUIZ -> {
@@ -49,7 +58,7 @@ fun QuizApp(
             Screen.RESULTS -> {
                 ResultsComponent(
                     state = state,
-                    onRestart = { viewModel.restartQuiz() }
+                    onRestart = { viewModel.finishQuiz() }
                 )
             }
         }

@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.dbmciassignment.R
-import com.example.dbmciassignment.viewmodel.QuizUiState
+import com.example.dbmciassignment.data.QuizUiState
 
 @Composable
 fun ResultsComponent(

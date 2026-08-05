@@ -6,3 +6,9 @@ data class Question(
     val options: List<String>,
     val correctOptionIndex: Int
 )
+
+
+data class Subjects(val id :String,
+                    val title:String,
+                    val description:String,
+                    val questions_url:String)

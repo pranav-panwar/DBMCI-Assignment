@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import com.example.dbmciassignment.data.QuizPreference
 import com.example.dbmciassignment.data.QuizRepository
 import com.example.dbmciassignment.ui.QuizApp
 import com.example.dbmciassignment.ui.theme.DBMCIAssignmentTheme
@@ -21,7 +22,8 @@ import com.example.dbmciassignment.viewmodel.QuizViewModelFactory
 class MainActivity : ComponentActivity() {
 
     private val repository by lazy { QuizRepository(applicationContext) }
-    private val viewModelFactory by lazy { QuizViewModelFactory(repository) }
+    private val quizPref by lazy { QuizPreference(applicationContext) }
+    private val viewModelFactory by lazy { QuizViewModelFactory(repository, quizPref) }
     private val viewModel: QuizViewModel by viewModels { viewModelFactory }
 
     private var backPressedTime = 0L
@@ -40,18 +42,26 @@ class MainActivity : ComponentActivity() {
             )
         )
 
-        // Double back press callback to exit the app
+        // Back press: on home screen (SUBJECTS) double-tap to exit, on other screens go back to home
         val backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (backPressedTime + 2000 > System.currentTimeMillis()) {
-                    finish() // Closes the activity and exits the app
+                val currentScreen = viewModel.uiState.value.screen
+
+                if (currentScreen == com.example.dbmciassignment.viewmodel.Screen.SUBJECTS) {
+                    // Home screen: double-tap to exit
+                    if (backPressedTime + 2000 > System.currentTimeMillis()) {
+                        finish()
+                    } else {
+                        Toast.makeText(
+                            applicationContext,
+                            getString(R.string.toast_back_press),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        backPressedTime = System.currentTimeMillis()
+                    }
                 } else {
-                    Toast.makeText(
-                        applicationContext,
-                        getString(R.string.toast_back_press),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    backPressedTime = System.currentTimeMillis()
+                    // Quiz or Results screen: go back to home
+                    viewModel.goBack()
                 }
             }
         }

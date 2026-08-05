@@ -40,5 +40,5 @@
     <string name="grade_learn_title">Keep Learning!</string>
     <string name="grade_learn_desc">Review your Android &amp; UX basics and try again to improve your score!</string>
     
-    <string name="results_restart_button">Restart Quiz</string>
+    <string name="results_restart_button">Finish Quiz</string>
 </resources>
